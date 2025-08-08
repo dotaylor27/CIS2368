@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manage Floors</title>
+</head>
+<body>
+  <h1>Floors</h1>
+
+  <form id="floorForm">
+    <label>Level: <input type="number" id="level" required></label><br>
+    <label>Name: <input type="text" id="name" required></label><br>
+    <button type="submit">Add Floor</button>
+  </form>
+
+  <h2>Existing Floors</h2>
+  <ul id="floorList"></ul>
+
+  <script>
+    const floorList = document.getElementById('floorList');
+    const floorForm = document.getElementById('floorForm');
+
+    async function fetchFloors() {
+      const res = await fetch('/floors');
+      const floors = await res.json();
+      floorList.innerHTML = '';
+      floors.forEach(floor => {
+        const li = document.createElement('li');
+        li.textContent = `Level: ${floor.level}, Name: ${floor.name}`;
+        floorList.appendChild(li);
+      });
+    }
+
+    floorForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const level = parseInt(document.getElementById('level').value);
+      const name = document.getElementById('name').value;
+
+      const res = await fetch('/floors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level, name })
+      });
+
+      if (res.ok) {
+        alert('Floor added');
+        floorForm.reset();
+        fetchFloors();
+      } else {
+        const err = await res.json();
+        alert('Error: ' + err.message);
+      }
+    });
+
+    fetchFloors();
+  </script>
+</body>
+</html>

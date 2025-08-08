@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manage Rooms</title>
+</head>
+<body>
+  <h1>Rooms</h1>
+
+  <form id="roomForm">
+    <label>Capacity: <input type="number" id="capacity" required></label><br>
+    <label>Number: <input type="number" id="number" required></label><br>
+    <label>Floor:
+      <select id="floorSelect" required>
+        <option value="">-- Select Floor --</option>
+      </select>
+    </label><br>
+    <button type="submit">Add Room</button>
+  </form>
+
+  <h2>Existing Rooms</h2>
+  <ul id="roomList"></ul>
+
+  <script>
+    const roomList = document.getElementById('roomList');
+    const roomForm = document.getElementById('roomForm');
+    const floorSelect = document.getElementById('floorSelect');
+
+    async function fetchFloors() {
+      const res = await fetch('/floors');
+      const floors = await res.json();
+      floorSelect.innerHTML = '<option value="">-- Select Floor --</option>';
+      floors.forEach(floor => {
+        const option = document.createElement('option');
+        option.value = floor.id;
+        option.textContent = `${floor.level} - ${floor.name}`;
+        floorSelect.appendChild(option);
+      });
+    }
+
+    async function fetchRooms() {
+      const res = await fetch('/rooms');
+      const rooms = await res.json();
+      roomList.innerHTML = '';
+      rooms.forEach(room => {
+        const li = document.createElement('li');
+        li.textContent = `Room Number: ${room.number}, Capacity: ${room.capacity}, Floor: ${room.floor}`;
+        roomList.appendChild(li);
+      });
+    }
+
+    roomForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const capacity = parseInt(document.getElementById('capacity').value);
+      const number = parseInt(document.getElementById('number').value);
+      const floor = floorSelect.value;
+
+      if (!floor) {
+        alert('Please select a floor');
+        return;
+      }
+
+      const res = await fetch('/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ capacity, number, floor })
+      });
+
+      if (res.ok) {
+        alert('Room added');
+        roomForm.reset();
+        fetchRooms();
+      } else {
+        const err = await res.json();
+        alert('Error: ' + err.message);
+      }
+    });
+
+    fetchFloors();
+    fetchRooms();
+  </script>
+</body>
+</html>

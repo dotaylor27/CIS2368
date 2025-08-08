@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manage Residents</title>
+</head>
+<body>
+  <h1>Residents</h1>
+
+  <form id="residentForm">
+    <label>First Name: <input type="text" id="firstname" required></label><br>
+    <label>Last Name: <input type="text" id="lastname" required></label><br>
+    <label>Age: <input type="number" id="age" required></label><br>
+    <label>Room:
+      <select id="roomSelect" required>
+        <option value="">-- Select Room --</option>
+      </select>
+    </label><br>
+    <button type="submit">Add Resident</button>
+  </form>
+
+  <h2>Existing Residents</h2>
+  <ul id="residentList"></ul>
+
+  <script>
+    const residentList = document.getElementById('residentList');
+    const residentForm = document.getElementById('residentForm');
+    const roomSelect = document.getElementById('roomSelect');
+
+    async function fetchRooms() {
+      const res = await fetch('/rooms');
+      const rooms = await res.json();
+      roomSelect.innerHTML = '<option value="">-- Select Room --</option>';
+      rooms.forEach(room => {
+        const option = document.createElement('option');
+        option.value = room.id;
+        option.textContent = `#${room.number} (Capacity: ${room.capacity})`;
+        roomSelect.appendChild(option);
+      });
+    }
+
+    async function fetchResidents() {
+      const res = await fetch('/residents');
+      const residents = await res.json();
+      residentList.innerHTML = '';
+      residents.forEach(resident => {
+        const li = document.createElement('li');
+        li.textContent = `${resident.firstname} ${resident.lastname}, Age: ${resident.age}, Room: ${resident.room}`;
+        residentList.appendChild(li);
+      });
+    }
+
+    residentForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const firstname = document.getElementById('firstname').value;
+      const lastname = document.getElementById('lastname').value;
+      const age = parseInt(document.getElementById('age').value);
+      const room = roomSelect.value;
+
+      if (!room) {
+        alert('Please select a room');
+        return;
+      }
+
+      const res = await fetch('/residents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firstname, lastname, age, room })
+      });
+
+      if (res.ok) {
+        alert('Resident added');
+        residentForm.reset();
+        fetchResidents();
+      } else {
+        const err = await res.json();
+        alert('Error: ' + err.message);
+      }
+    });
+
+    fetchRooms();
+    fetchResidents();
+  </script>
+</body>
+</html>
