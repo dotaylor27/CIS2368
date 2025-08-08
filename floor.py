@@ -9,16 +9,21 @@ def get_floors():
     cursor = conn.cursor(dictionary=True)
     cursor.execute('SELECT * FROM floor')
     floors = cursor.fetchall()
+    cursor.close()
     conn.close()
     return jsonify(floors)
 
 @floor_bp.route('/floors', methods=['POST'])
 def add_floor():
     data = request.get_json()
+    if not data or 'number' not in data:
+        return jsonify({'message': 'Number is required'}), 400
+    
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('INSERT INTO floor (level, name) VALUES (%s, %s)', (data['level'], data['name']))
+    cursor.execute('INSERT INTO floor (number) VALUES (%s)', (data['number'],))
     conn.commit()
+    cursor.close()
     conn.close()
     return jsonify({'message': 'Floor added'}), 201
 

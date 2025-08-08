@@ -1,10 +1,14 @@
 from flask import Flask
+from flask_cors import CORS
 from auth import login
 from floor import floor_bp
 from room import room_bp
 from resident import resident_bp
 
 app = Flask(__name__)
+
+# Allow requests from frontent
+CORS(app) 
 
 # Login route
 app.add_url_rule('/login', 'login', login, methods=['POST'])

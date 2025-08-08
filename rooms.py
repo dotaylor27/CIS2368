@@ -9,28 +9,43 @@ def get_rooms():
     cursor = conn.cursor(dictionary=True)
     cursor.execute('SELECT * FROM room')
     rooms = cursor.fetchall()
+    cursor.close()
     conn.close()
     return jsonify(rooms)
 
 @room_bp.route('/rooms', methods=['POST'])
 def add_room():
     data = request.get_json()
+    required_fields = ['capacity', 'number', 'floor']
+    if not data or not all(field in data for field in required_fields):
+        return jsonify({'message': 'capacity, number, and floor are required'}), 400
+
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('INSERT INTO room (capacity, number, floor) VALUES (%s, %s, %s)',
-                   (data['capacity'], data['number'], data['floor']))
+    cursor.execute(
+        'INSERT INTO room (capacity, number, floor) VALUES (%s, %s, %s)',
+        (data['capacity'], data['number'], data['floor'])
+    )
     conn.commit()
+    cursor.close()
     conn.close()
     return jsonify({'message': 'Room added'}), 201
 
 @room_bp.route('/rooms/<int:id>', methods=['PUT'])
 def update_room(id):
     data = request.get_json()
+    required_fields = ['capacity', 'number', 'floor']
+    if not data or not all(field in data for field in required_fields):
+        return jsonify({'message': 'capacity, number, and floor are required'}), 400
+
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('UPDATE room SET capacity = %s, number = %s, floor = %s WHERE id = %s',
-                   (data['capacity'], data['number'], data['floor'], id))
+    cursor.execute(
+        'UPDATE room SET capacity=%s, number=%s, floor=%s WHERE id=%s',
+        (data['capacity'], data['number'], data['floor'], id)
+    )
     conn.commit()
+    cursor.close()
     conn.close()
     return jsonify({'message': 'Room updated'})
 
@@ -38,7 +53,8 @@ def update_room(id):
 def delete_room(id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM room WHERE id = %s', (id,))
+    cursor.execute('DELETE FROM room WHERE id=%s', (id,))
     conn.commit()
+    cursor.close()
     conn.close()
     return jsonify({'message': 'Room deleted'})
